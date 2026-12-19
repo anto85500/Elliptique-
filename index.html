@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151210">
+<title>Elliptik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#151210;--panel:#211d1a;--panel2:#2a2521;--line:#3a342e;--ink:#f6f1eb;--mute:#aaa197;--acc:#ff5a1f;--acc-ink:#1a0d06;--soft:#ffb391;--ok:#46d39a;--warn:#ffcf5a;--r:16px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,.brand{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
+h2{font-size:28px;line-height:1.1;margin:0 0 12px;font-weight:700}
+h3{font-size:21px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;background:var(--panel2);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
+.btn-acc{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.btn-ghost{background:transparent;border:1px solid var(--line)}
+.btn-big{min-height:64px;font-size:22px;padding:0 34px;font-family:"Barlow Condensed";font-weight:800;letter-spacing:.02em;border-radius:16px}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;font-size:16px;width:100%}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+a{color:var(--soft)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:auto;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{font-size:30px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--acc);display:inline-block}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav button{background:transparent;color:var(--mute);padding:0 14px}
+nav button[aria-current=page]{background:var(--panel2);color:var(--ink)}
+.pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;background:#6b625a}
+.dot.on{background:var(--ok)}.dot.conn{background:var(--warn)}
+.pill button{min-height:36px;border-radius:999px;padding:0 14px}
+main{max-width:1240px;margin:auto;padding:22px 16px 60px}
+section[hidden]{display:none}
+</style>
+<header class="top"><div class="in">
+  <div class="brand"><i></i>Elliptik</div>
+  <nav id="nav">
+    <button data-v="seance">Séance</button>
+    <button data-v="programmes">Programmes</button>
+    <button data-v="videos">Vidéos</button>
+    <button data-v="stats">Stats</button>
+    <button data-v="reglages">Réglages</button>
+  </nav>
+  <div class="pill"><span class="dot" id="dot"></span><span id="bikeTxt">Vélo non connecté</span><button class="btn-acc" id="btnConnect">Connecter</button></div>
+</div></header>
+
+<main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.week{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.week b{display:block;font:800 34px/1 "Barlow Condensed";color:var(--ink)}
+.week span{font-size:14px;color:var(--acc-ink);opacity:.75}
+.chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.chip{flex:none;width:170px;scroll-snap-align:start;text-align:left;padding:12px;background:var(--bg);border:2px solid var(--line);border-radius:14px;min-height:auto;display:block}
+.chip[aria-pressed=true]{border-color:var(--acc)}
+.chip strong{display:block;font:700 19px/1.1 "Barlow Condensed"}
+.chip small{color:var(--mute)}
+.prof{display:flex;align-items:flex-end;gap:1px;height:46px;margin-top:8px}
+.prof span{background:var(--acc);border-radius:3px 3px 0 0;flex:none}
+.prof.lg{height:110px}
+.vprev{display:flex;gap:12px;align-items:center;margin-top:12px}
+.vprev img{width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--bg)}
+.go{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
+.toggle{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;margin:0}
+.toggle input{width:24px;height:24px;min-height:0;accent-color:var(--acc)}
+</style>
+<section id="v-seance">
+  <div class="hero">
+    <div class="card" style="background:var(--acc);color:var(--acc-ink);border:0">
+      <h1>Prêt pour ta séance ?</h1>
+      <p style="font-size:18px;max-width:52ch">Choisis un programme et une vidéo, puis lance-toi. L'app règle la résistance toute seule et la vidéo suit ton rythme.</p>
+      <div class="week" id="weekBox"></div>
+    </div>
+    <div class="card">
+      <h3>Ton vélo</h3>
+      <p class="mute" id="bikeHelp">Allume la console, puis appuie sur « Connecter ». Sans vélo connecté, la séance démarre en mode démo (non enregistrée).</p>
+      <div class="row"><button class="btn-acc" id="btnConnect2">Connecter le vélo</button><button class="btn-ghost" id="btnWide">Recherche élargie</button></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>1. Programme</h2>
+      <div class="chips" id="progChips"></div>
+      <div id="progDetail" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>2. Vidéo</h2>
+      <label for="vidSel">Mes vidéos</label>
+      <select id="vidSel"></select>
+      <div style="margin-top:12px"><label for="vidQuick">Ou colle un lien YouTube</label><input id="vidQuick" placeholder="https://www.youtube.com/watch?v=…" inputmode="url"></div>
+      <div class="vprev" id="vidPrev"></div>
+      <div style="margin-top:16px;display:grid;gap:12px">
+        <label class="toggle"><input type="checkbox" id="optSync"> La vidéo suit ma cadence (pause si j'arrête)</label>
+        <div class="row"><label for="optRef" style="margin:0">Cadence « vitesse normale »</label><input id="optRef" type="number" min="20" max="150" style="width:100px"><span class="mute">pas/min</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="go">
+    <p class="mute" id="goTxt" style="margin:0"></p>
+    <button class="btn-acc btn-big" id="btnStart">Démarrer la séance</button>
+  </div>
+</section>
+
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.pcard{display:flex;flex-direction:column;gap:6px}
+.pcard .row button{min-height:40px;padding:0 12px;font-size:15px}
+.tag{font-size:13px;background:var(--panel2);border-radius:999px;padding:2px 10px;color:var(--mute)}
+.ed{margin-bottom:22px;border-color:var(--acc)}
+.segs{display:grid;gap:8px;margin:14px 0}
+.sg{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;background:var(--bg);padding:10px;border-radius:12px}
+.sg .acts{display:flex;gap:4px}
+.sg .acts button{min-width:44px;padding:0}
+@media(max-width:700px){.sg{grid-template-columns:repeat(2,minmax(0,1fr))}.sg .nm{grid-column:1/-1}.sg .acts{grid-column:1/-1}}
+</style>
+<section id="v-programmes" hidden>
+  <div class="row" style="justify-content:space-between;margin-bottom:16px"><h1 style="margin:0">Programmes</h1><button class="btn-acc" id="btnNewProg">Créer un programme</button></div>
+  <div id="editor"></div>
+  <h2>Mes programmes</h2>
+  <div class="pgrid" id="myProgs" style="margin-bottom:26px"></div>
+  <h2>Programmes prêts à l'emploi</h2>
+  <p class="mute">Niveaux de résistance sur l'échelle 1 à 24 de ton Spectre Evo. Duplique-en un pour l'adapter.</p>
+  <div class="pgrid" id="presetProgs"></div>
+</section>
+
+<style>
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.vcard{padding:0;overflow:hidden}
+.vcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--bg)}
+.vcard .b{padding:12px 14px 14px}
+.ideas{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ideas a{background:var(--panel2);border-radius:999px;padding:8px 14px;text-decoration:none;font-size:15px}
+</style>
+<section id="v-videos" hidden>
+  <h1>Mes vidéos</h1>
+  <div class="card" style="margin-bottom:18px">
+    <div class="grid2" style="align-items:end">
+      <div><label for="vUrl">Lien YouTube</label><input id="vUrl" placeholder="https://youtu.be/…" inputmode="url"></div>
+      <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label for="vTitle">Titre (facultatif)</label><input id="vTitle" placeholder="Ex. : balade en Provence"></div><button class="btn-acc" id="btnAddVid" style="align-self:flex-end">Ajouter</button></div>
+    </div>
+    <p class="mute" style="margin:14px 0 0">Idées de recherche sur YouTube (s'ouvre dans un nouvel onglet) :</p>
+    <div class="ideas" id="ideas"></div>
+  </div>
+  <div class="vgrid" id="vidList"></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:18px}
+.kpi b{display:block;font:800 44px/1 "Barlow Condensed"}
+.kpi span{color:var(--mute);font-size:15px}
+.kpi em{font-style:normal;font-size:14px;color:var(--ok)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:190px;margin-top:14px}
+.bars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bars .c i{width:100%;max-width:46px;background:var(--acc);border-radius:6px 6px 0 0;min-height:2px}
+.bars .c i.now{background:var(--soft)}
+.bars .c small{font-size:13px;color:var(--mute);white-space:nowrap}
+.bars .c b{font-size:13px;font-weight:600}
+.hist{display:grid;gap:8px}
+.hrow{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr)) 44px;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.hrow small{display:block;color:var(--mute);font-size:13px}
+.hrow button{padding:0;min-width:44px;background:transparent;color:var(--mute)}
+@media(max-width:640px){.hrow{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}.hrow>div:first-child{grid-column:1/-2}}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+</style>
+<section id="v-stats" hidden>
+  <h1>Mes stats</h1>
+  <div id="statsBody"></div>
+</section>
+
+<style>
+.log{background:var(--bg);border-radius:10px;padding:10px;font-size:13px;max-height:220px;overflow:auto;white-space:pre-wrap;color:var(--mute)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+</style>
+<section id="v-reglages" hidden>
+  <h1>Réglages</h1>
+  <div class="grid2">
+    <div class="card">
+      <h2>Toi</h2>
+      <div class="fields">
+        <div><label for="sWeight">Poids (kg) — pour estimer les calories</label><input id="sWeight" type="number" min="30" max="200"></div>
+        <div><label for="sFree">Niveau de départ en mode libre</label><input id="sFree" type="number" min="1" max="24"></div>
+      </div>
+      <h2 style="margin-top:24px">Sauvegarde</h2>
+      <p class="mute">Tes données restent sur cette tablette. Fais une copie de temps en temps.</p>
+      <div class="row"><button id="btnExport">Exporter mes données</button><label class="btn-ghost" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);color:var(--ink);margin:0;cursor:pointer">Importer<input type="file" id="fileImport" accept="application/json,.json" hidden></label></div>
+    </div>
+    <div class="card">
+      <h2>Résistance du vélo</h2>
+      <p class="mute">Si la résistance ne change pas pendant un programme, essaie un autre format ci-dessous, puis teste.</p>
+      <div class="fields">
+        <div><label for="sFmt">Format de commande</label><select id="sFmt">
+          <option value="s16x10">Standard (16 bits × 0,1)</option>
+          <option value="u8x10">Court (8 bits × 0,1)</option>
+          <option value="s16x1">16 bits, niveau direct</option>
+          <option value="u8x1">8 bits, niveau direct</option>
+        </select></div>
+        <div class="row" style="flex-wrap:nowrap"><div><label for="sMin">Niveau min</label><input id="sMin" type="number"></div><div><label for="sMax">Niveau max</label><input id="sMax" type="number"></div></div>
+      </div>
+      <div class="row" style="margin-top:14px"><span class="mute">Tester :</span><button data-test="3">Niveau 3</button><button data-test="12">Niveau 12</button><button data-test="20">Niveau 20</button></div>
+      <p class="mute" id="rangeTxt" style="margin-top:10px"></p>
+      <h3 style="margin-top:18px">Journal Bluetooth</h3>
+      <div class="log" id="log">Rien pour l'instant.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+#run{position:fixed;inset:0;z-index:20;background:#000;display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+#run[hidden]{display:none}
+.vid{position:relative;background:#0b0908;overflow:hidden}
+#ytWrap,#ytWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.novid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.novid b{font:800 clamp(80px,16vw,180px)/1 "Barlow Condensed";color:var(--acc)}
+.cue{position:absolute;left:14px;top:14px;background:rgba(21,18,16,.88);border-radius:14px;padding:10px 16px;max-width:min(80%,460px);pointer-events:none}
+.cue strong{font:800 26px/1.1 "Barlow Condensed";display:block}
+.cue span{color:var(--soft);font-size:15px}
+.flash{position:absolute;inset:auto 0 30% 0;margin:auto;width:max-content;max-width:90%;background:var(--acc);color:var(--acc-ink);font:800 34px/1.1 "Barlow Condensed";padding:14px 26px;border-radius:16px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}
+.flash.show{opacity:1}
+.demo{position:absolute;right:14px;top:14px;background:var(--warn);color:#2a1d00;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px}
+.strip{position:relative;background:var(--bg);padding:8px 14px 6px}
+.strip .prof{height:40px}
+.strip .cur{position:absolute;top:4px;bottom:2px;width:3px;background:#fff;border-radius:2px;left:14px}
+.hud{background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 14px 14px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.t{background:var(--panel);border-radius:12px;padding:6px 10px}
+.t span{display:block;font-size:13px;color:var(--mute)}
+.t b{font:700 32px/1.05 "Barlow Condensed"}
+.t small{font-size:14px;color:var(--mute);margin-left:3px}
+.t.res{grid-column:span 2;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;gap:6px;justify-content:space-between}
+.t.res span{color:var(--acc-ink)}
+.t.res button{min-height:44px;min-width:44px;padding:0;background:rgba(0,0,0,.18);color:var(--acc-ink);font-size:24px;font-weight:800}
+.ctl{display:flex;flex-direction:column;gap:8px}
+@media(max-width:700px){.hud{grid-template-columns:1fr}.ctl{flex-direction:row;flex-wrap:wrap}}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.modal .card{max-width:560px;width:100%}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.sum div{background:var(--bg);border-radius:12px;padding:10px}
+.sum b{font:800 30px/1 "Barlow Condensed";display:block}
+.sum span{font-size:13px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;max-width:90vw;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+<div id="run" hidden>
+  <div class="vid">
+    <div class="novid" id="novid"><div><b id="bigT">0:00</b><p class="mute">Pas de vidéo pour cette séance</p></div></div>
+    <div id="ytWrap"><div id="yt"></div></div>
+    <div class="cue" id="cue"></div>
+    <div class="demo" id="demoTag" hidden>Mode démo</div>
+    <div class="flash" id="flash"></div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="hud">
+    <div class="tiles">
+      <div class="t"><span>Temps</span><b id="hT">0:00</b></div>
+      <div class="t"><span id="hSegL">Segment</span><b id="hSeg">—</b></div>
+      <div class="t res"><button id="rMinus" aria-label="Moins de résistance">−</button><div style="text-align:center"><span>Résistance</span><b id="hR">—</b></div><button id="rPlus" aria-label="Plus de résistance">+</button></div>
+      <div class="t"><span>Cadence</span><b id="hC">—</b><small>pas/min</small></div>
+      <div class="t"><span>Vitesse</span><b id="hS">—</b><small>km/h</small></div>
+      <div class="t"><span>Puissance</span><b id="hP">—</b><small>W</small></div>
+      <div class="t"><span>Cardio</span><b id="hH">—</b><small>bpm</small></div>
+      <div class="t"><span>Distance</span><b id="hD">0,00</b><small>km</small></div>
+      <div class="t"><span>Calories</span><b id="hK">0</b><small>kcal</small></div>
+    </div>
+    <div class="ctl">
+      <button class="btn-acc" id="btnPause">Pause</button>
+      <button id="btnSkip">Segment suivant</button>
+      <button class="btn-ghost" id="btnStop">Terminer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="sumModal" hidden><div class="card">
+  <h2 id="sumTitle">Bravo !</h2>
+  <p class="mute" id="sumSub"></p>
+  <div class="sum" id="sumBox"></div>
+  <div class="row" style="justify-content:flex-end"><button id="sumClose">Fermer</button><button class="btn-acc" id="sumStats">Voir mes stats</button></div>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Sauvegarde impossible sur cet appareil')}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const nf=(x,d=0)=>Number(x||0).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtT=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const fmtDur=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min'};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3500)}
+const logLines=[];function log(t){const d=new Date();logLines.unshift(d.toLocaleTimeString('fr-FR')+'  '+t);logLines.length=Math.min(logLines.length,80);$('#log').textContent=logLines.join('\n')}
+
+/* ---------- programmes prêts à l'emploi ---------- */
+const sg=(min,r,n,c)=>({d:Math.round(min*60),r,n:n||'',c:c||0});
+const rep=(k,a)=>{const o=[];for(let i=0;i<k;i++)o.push(...a.map(s=>({...s})));return o};
+const PRESETS=[
+ {id:'p1',name:'Découverte',desc:'Pour (re)prendre en douceur.',segs:[sg(3,4,'Échauffement'),sg(5,7,'Rythme'),sg(4,9,'Effort'),sg(5,7,'Rythme'),sg(3,3,'Retour au calme')]},
+ {id:'p2',name:'Brûle-graisses',desc:'Effort modéré et régulier, avec des relances.',segs:[sg(5,5,'Échauffement'),...rep(4,[sg(4,9,'Rythme'),sg(1,13,'Relance')]),sg(5,4,'Retour au calme')]},
+ {id:'p3',name:'HIIT express',desc:'8 sprints de 30 s, 1 min de récup entre chaque.',segs:[sg(4,5,'Échauffement'),...rep(8,[sg(.5,16,'Sprint',75),sg(1,6,'Récup')]),sg(4,4,'Retour au calme')]},
+ {id:'p4',name:'Pyramide',desc:'On monte palier par palier, puis on redescend.',segs:[sg(4,5,'Échauffement'),sg(3,8,'Palier 1'),sg(3,11,'Palier 2'),sg(3,14,'Palier 3'),sg(3,17,'Sommet'),sg(3,14,'Palier 3'),sg(3,11,'Palier 2'),sg(3,8,'Palier 1'),sg(5,4,'Retour au calme')]},
+ {id:'p5',name:'Col de montagne',desc:'Une longue montée qui se raidit, puis la descente.',segs:[sg(5,5,'Vallée'),sg(4,8,'Premiers lacets'),sg(4,11,'Montée'),sg(4,14,'Pente raide'),sg(3,17,'Derniers lacets'),sg(5,6,'Descente')]},
+ {id:'p6',name:'Endurance 45',desc:'Effort long et stable pour le cardio.',segs:[sg(5,6,'Échauffement'),sg(35,10,'Endurance'),sg(5,5,'Retour au calme')]},
+ {id:'p7',name:'Tabata',desc:'2 blocs de 8 × (20 s à fond / 10 s de repos).',segs:[sg(5,5,'Échauffement'),...rep(8,[sg(20/60,18,'À fond',80),sg(10/60,4,'Repos')]),sg(2,6,'Récup'),...rep(8,[sg(20/60,18,'À fond',80),sg(10/60,4,'Repos')]),sg(3,4,'Retour au calme')]},
+ {id:'p8',name:'Récupération',desc:'Séance très légère pour les jours de fatigue.',segs:[sg(5,3,'Souple'),sg(5,4,'Souple'),sg(5,3,'Souple')]},
+];
+const IDEAS=['virtual ride 4K','balade vélo France 4K','scenic bike ride mountains','vélo virtuel bord de mer','indoor cycling video forest'];
+
+/* ---------- état ---------- */
+const S={
+ progs:load('ek_progs',[]),
+ vids:load('ek_vids',[]),
+ sess:load('ek_sess',[]),
+ set:Object.assign({weight:75,free:6,fmt:'s16x10',min:1,max:24,ref:60,sync:true,prog:'p1',vid:''},load('ek_set',{})),
+ cur:6
+};
+const saveSet=()=>store('ek_set',S.set);
+const allProgs=()=>[...S.progs,...PRESETS];
+const getProg=id=>allProgs().find(p=>p.id===id)||null;
+const total=segs=>segs.reduce((a,s)=>a+s.d,0);
+function profile(segs,cls=''){const T=total(segs)||1;return `<div class="prof ${cls}">${segs.map(s=>`<span style="width:calc(${(s.d/T*100).toFixed(3)}% - 1px);height:${clamp(s.r/24*100,6,100).toFixed(1)}%;opacity:${(.45+s.r/24*.55).toFixed(2)}" title="${esc(s.n)} · niveau ${s.r}"></span>`).join('')}</div>`}
+function ytId(u){u=(u||'').trim();const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);if(m)return m[1];return /^[\w-]{11}$/.test(u)?u:null}
+const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+
+/* ---------- Bluetooth FTMS ---------- */
+const FTMS=0x1826,CT=0x2ace,IB=0x2ad2,CP=0x2ad9,RR=0x2ad6,HRS=0x180d,HRM=0x2a37;
+const B={dev:null,cp:null,q:Promise.resolve(),ctrl:false,kind:'',range:null,on:false,retry:0};
+const L={speed:null,spm:null,power:null,hr:null,dist:null,kcal:null,res:null,at:0};
+function setStatus(st){
+ B.on=st==='on';
+ $('#dot').className='dot'+(st?' '+st:'');
+ $('#bikeTxt').textContent=st==='on'?(B.dev?.name||'Vélo connecté'):st==='conn'?'Connexion…':'Vélo non connecté';
+ $('#btnConnect').textContent=B.on?'Déconnecter':'Connecter';
+ $('#btnConnect2').textContent=B.on?'Déconnecter':'Connecter le vélo';
+ $('#bikeHelp').textContent=B.on?'Connecté. Les données arrivent en direct et la résistance sera pilotée par tes programmes.':'Allume la console, puis appuie sur « Connecter ». Sans vélo connecté, la séance démarre en mode démo (non enregistrée).';
+ $('#rangeTxt').textContent=B.range?`Plage annoncée par la console : ${nf(B.range[0],1)} à ${nf(B.range[1],1)} (pas de ${nf(B.range[2],1)}).`:'';
+ if(B.on&&R&&R.demo){R.demo=false;$('#demoTag').hidden=true;toast('Vélo connecté : la séance sera enregistrée')}
+ renderGo();
+}
+async function connect(wide){
+ if(B.on){B.retry=99;B.dev.gatt.disconnect();return}
+ if(!navigator.bluetooth){toast('Bluetooth indisponible ici : ouvre l’app dans Chrome, à son adresse https.');log('navigator.bluetooth absent');return}
+ try{
+  const opt=wide?{acceptAllDevices:true,optionalServices:[FTMS,HRS]}:{filters:[{services:[FTMS]}],optionalServices:[HRS]};
+  B.dev=await navigator.bluetooth.requestDevice(opt);
+  B.dev.addEventListener('gattserverdisconnected',onDisc);
+  B.retry=0;await setup();
+ }catch(e){
+  setStatus('');
+  if(e.name==='NotFoundError')toast('Aucun appareil choisi. Si ton vélo n’apparaît pas, essaie la recherche élargie.');
+  else{toast('Connexion impossible : '+e.message);log('Erreur : '+e.message)}
+ }
+}
+async function setup(){
+ setStatus('conn');
+ const g=await B.dev.gatt.connect();
+ const sv=await g.getPrimaryService(FTMS);
+ let ch=null;
+ for(const [u,k] of [[CT,'ct'],[IB,'ib']]){try{ch=await sv.getCharacteristic(u);B.kind=k;break}catch(e){}}
+ if(!ch)throw new Error('aucune donnée d’entraînement trouvée');
+ ch.addEventListener('characteristicvaluechanged',e=>parse(e.target.value));
+ await ch.startNotifications();
+ try{
+  B.cp=await sv.getCharacteristic(CP);
+  B.cp.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;if(v.getUint8(0)===0x80){const r=['','OK','non supportée','paramètre invalide','échec','contrôle refusé'][v.getUint8(2)]||v.getUint8(2);log(`Console : commande ${v.getUint8(1)} → ${r}`)}});
+  await B.cp.startNotifications();
+ }catch(e){B.cp=null;log('Pas de point de contrôle : la résistance ne pourra pas être pilotée.')}
+ try{const v=await(await sv.getCharacteristic(RR)).readValue();B.range=[v.getInt16(0,true)/10,v.getInt16(2,true)/10,v.getUint16(4,true)/10];log(`Plage de résistance : ${B.range[0]} à ${B.range[1]}`)}catch(e){}
+ try{const hc=await(await g.getPrimaryService(HRS)).getCharacteristic(HRM);hc.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;L.hr=v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1)});await hc.startNotifications()}catch(e){}
+ B.ctrl=false;
+ log('Connecté à '+(B.dev.name||'appareil')+(B.kind==='ct'?' (profil elliptique)':' (profil vélo)'));
+ setStatus('on');toast('Vélo connecté');
+ if(R)setRes(S.cur);
+}
+async function onDisc(){
+ setStatus('');log('Déconnecté');
+ if(R&&B.retry<3){B.retry++;toast('Connexion perdue, reconnexion…');await sleep(2000);try{await setup()}catch(e){log('Reconnexion échouée : '+e.message);setStatus('')}}
+}
+function cpWrite(bytes){
+ B.q=B.q.then(async()=>{if(!B.cp)return;const d=new Uint8Array(bytes);try{await(B.cp.writeValueWithResponse?B.cp.writeValueWithResponse(d):B.cp.writeValue(d));await sleep(120)}catch(e){log('Commande refusée : '+e.message)}});
+ return B.q;
+}
+async function setRes(level){
+ level=clamp(Math.round(level),S.set.min,S.set.max);S.cur=level;
+ if(!B.on||!B.cp)return;
+ if(!B.ctrl){B.ctrl=true;await cpWrite([0x00]);await cpWrite([0x07])}
+ const f=S.set.fmt,v=f.endsWith('x10')?Math.round(level*10):level;
+ const b=f.startsWith('s16')?[0x04,v&255,(v>>8)&255]:[0x04,Math.min(255,v)];
+ await cpWrite(b);log('Résistance → niveau '+level);
+}
+function parse(v){
+ let o=0;const u8=()=>v.getUint8(o++),u16=()=>{const x=v.getUint16(o,true);o+=2;return x},s16=()=>{const x=v.getInt16(o,true);o+=2;return x},u24=()=>{const x=v.getUint16(o,true)|(v.getUint8(o+2)<<16);o+=3;return x};
+ try{
+  if(B.kind==='ct'){
+   const f=v.getUint8(0)|(v.getUint8(1)<<8)|(v.getUint8(2)<<16);o=3;
+   if(!(f&1))L.speed=u16()/100;
+   if(f&2)u16();
+   if(f&4)L.dist=u24();
+   if(f&8){L.spm=u16();u16()}
+   if(f&16)u16();
+   if(f&32){u16();u16()}
+   if(f&64){s16();s16()}
+   if(f&128)L.res=s16()/10;
+   if(f&256)L.power=s16();
+   if(f&512)s16();
+   if(f&1024){const t=u16();u16();u8();if(t!==0xffff)L.kcal=t}
+   if(f&2048){const h=u8();if(h)L.hr=h}
+  }else{
+   const f=u16();
+   if(!(f&1))L.speed=u16()/100;
+   if(f&2)u16();
+   if(f&4)L.spm=u16()/2;
+   if(f&8)u16();
+   if(f&16)L.dist=u24();
+   if(f&32)L.res=s16();
+   if(f&64)L.power=s16();
+   if(f&128)s16();
+   if(f&256){const t=u16();u16();u8();if(t!==0xffff)L.kcal=t}
+   if(f&512){const h=u8();if(h)L.hr=h}
+  }
+ }catch(e){}
+ L.at=Date.now();
+}
+
+/* ---------- YouTube ---------- */
+let ytP=null;
+function ytApi(){return ytP||(ytP=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=res;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytP=null;rej()};document.head.appendChild(s)}))}
+
+/* ---------- séance en cours ---------- */
+let R=null,wake=null,ac=null;
+function beep(f=880,ms=140){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+function flash(t){const e=$('#flash');e.textContent=t;e.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>e.classList.remove('show'),2600)}
+function chosenVid(){return ytId($('#vidQuick').value)||S.set.vid||null}
+async function startRun(){
+ const prog=S.set.prog==='libre'?null:getProg(S.set.prog);
+ const vid=chosenVid();
+ R={prog,segs:prog?prog.segs:[],T:prog?total(prog.segs):0,el:0,paused:false,last:Date.now(),seg:-1,demo:!B.on,t0:Date.now(),
+    dist:0,kj:0,kDev:null,k0:null,d0:null,move:0,pS:0,pN:0,pMax:0,cS:0,cN:0,hS:0,hN:0,sS:0,sN:0,yt:null,ytReady:false,rate:1,rates:[1],beeped:-1};
+ B.retry=0;
+ $('#run').hidden=false;$('#demoTag').hidden=!R.demo;
+ $('#strip').innerHTML=prog?profile(R.segs)+'<div class="cur" id="cur"></div>':'';
+ $('#strip').hidden=!prog;$('#btnSkip').hidden=!prog;
+ $('#novid').hidden=!!vid;$('#ytWrap').hidden=!vid;
+ $('#btnPause').textContent='Pause';
+ try{await document.documentElement.requestFullscreen?.()}catch(e){}
+ try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+ if(!prog)setRes(S.set.free);
+ if(vid){
+  $('#ytWrap').innerHTML='<div id="yt"></div>';
+  ytApi().then(()=>{if(!R)return;R.yt=new YT.Player('yt',{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1,controls:1},events:{onReady:e=>{if(!R)return;R.ytReady=true;try{R.rates=e.target.getAvailablePlaybackRates()}catch(x){}e.target.playVideo()}}})}).catch(()=>toast('YouTube ne répond pas : vérifie ta connexion internet'));
+ }
+ R.timer=setInterval(tick,1000);tick();
+}
+function demoData(){
+ const c=58+S.cur*.5+Math.sin(Date.now()/4000)*6+Math.random()*3;
+ Object.assign(L,{spm:Math.round(c),speed:c*.17,power:Math.round(S.cur*7+c*.9),hr:Math.round(92+S.cur*2.6+Math.random()*3),dist:null,kcal:null,at:Date.now()});
+}
+function tick(){
+ if(!R)return;
+ const now=Date.now(),dt=Math.min(5,(now-R.last)/1000);R.last=now;
+ if(R.demo)demoData();
+ const live=R.demo||(B.on&&now-L.at<4000);
+ if(!R.paused){
+  R.el+=dt;
+  if(live){
+   const sp=L.speed||0,c=L.spm||0,p=L.power;
+   if(L.dist!=null&&!R.demo){if(R.d0==null)R.d0=L.dist;R.dist=Math.max(R.dist,L.dist-R.d0)}else R.dist+=sp/3.6*dt;
+   if(L.kcal!=null&&!R.demo){if(R.k0==null)R.k0=L.kcal;R.kDev=Math.max(0,L.kcal-R.k0)}
+   if(p>0){R.kj+=p*dt/1000;R.pS+=p;R.pN++;R.pMax=Math.max(R.pMax,p)}
+   if(c>0){R.cS+=c;R.cN++;R.move+=dt}
+   if(L.hr>0){R.hS+=L.hr;R.hN++}
+   if(sp>0){R.sS+=sp;R.sN++}
+  }
+  if(R.prog){
+   if(R.el>=R.T){finish();return}
+   let acc=0,i=0;for(;i<R.segs.length;i++){if(R.el<acc+R.segs[i].d)break;acc+=R.segs[i].d}
+   R.segEnd=acc+R.segs[i].d;
+   if(i!==R.seg){
+    R.seg=i;const s=R.segs[i];setRes(s.r);
+    if(i>0){beep(1100,220);flash((s.n||'Segment '+(i+1))+' · niveau '+s.r)}
+   }
+   const left=Math.ceil(R.segEnd-R.el);
+   if(left<=3&&left>=1&&R.beeped!==R.seg*10+left){R.beeped=R.seg*10+left;beep(700,90)}
+  }
+ }
+ render(live);
+ syncVideo(live);
+}
+function kcalNow(){return R.kDev!=null?R.kDev:R.kj>0?R.kj:R.move/3600*6*S.set.weight}
+function render(live){
+ const v=(x,d=0)=>live&&x!=null?nf(x,d):'—';
+ $('#hT').textContent=$('#bigT').textContent=fmtT(R.el);
+ $('#hR').textContent=S.cur;
+ $('#hC').textContent=v(L.spm);$('#hS').textContent=v(L.speed,1);$('#hP').textContent=v(L.power);$('#hH').textContent=v(L.hr);
+ $('#hD').textContent=nf(R.dist/1000,2);$('#hK').textContent=nf(kcalNow());
+ if(R.prog&&R.seg>=0){
+  const s=R.segs[R.seg],nx=R.segs[R.seg+1];
+  $('#hSegL').textContent='Fin du segment';$('#hSeg').textContent=fmtT(R.segEnd-R.el);
+  $('#cue').innerHTML=`<strong>${esc(s.n||'Segment '+(R.seg+1))} · niveau ${s.r}</strong><span>${s.c?'Cadence visée : '+s.c+' pas/min · ':''}${nx?'Ensuite : '+esc(nx.n||'segment')+' niveau '+nx.r:'Dernier segment'} · reste ${fmtT(R.T-R.el)}</span>`;
+  const c=$('#cur');if(c)c.style.left=`calc(14px + (100% - 28px) * ${(R.el/R.T).toFixed(4)})`;
+ }else{
+  $('#hSegL').textContent='Mode';$('#hSeg').textContent='Libre';
+  $('#cue').innerHTML=`<strong>Séance libre</strong><span>Règle la résistance avec − et +</span>`;
+ }
+ $('#cue').hidden=false;
+}
+function syncVideo(live){
+ const p=R.yt;if(!p||!R.ytReady)return;
+ try{
+  const st=p.getPlayerState();
+  if(R.paused){if(st===1)p.pauseVideo();return}
+  if(!S.set.sync){return}
+  const c=live?L.spm||0:0;
+  if(c<15){if(st===1)p.pauseVideo();return}
+  const want=clamp(c/S.set.ref,.5,2);
+  const r=R.rates.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a,1);
+  if(r!==R.rate){p.setPlaybackRate(r);R.rate=r}
+  if(st===2||st===5||st===-1)p.playVideo();
+ }catch(e){}
+}
+function togglePause(){
+ if(!R)return;R.paused=!R.paused;R.last=Date.now();
+ $('#btnPause').textContent=R.paused?'Reprendre':'Pause';
+ try{if(R.ytReady){R.paused?R.yt.pauseVideo():R.yt.playVideo()}}catch(e){}
+}
+function skip(){if(R&&R.prog&&R.segEnd){R.el=R.segEnd+.01;tick()}}
+async function finish(){
+ if(!R)return;const r=R;R=null;clearInterval(r.timer);
+ try{r.yt?.destroy()}catch(e){}
+ $('#ytWrap').innerHTML='';$('#run').hidden=true;
+ try{await wake?.release()}catch(e){}wake=null;
+ try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+ const s={id:uid(),t:r.t0,name:r.prog?r.prog.name:'Séance libre',dur:Math.round(r.el),dist:Math.round(r.dist),kcal:Math.round(r.kDev!=null?r.kDev:r.kj>0?r.kj:r.move/3600*6*S.set.weight),
+  avgP:r.pN?Math.round(r.pS/r.pN):0,maxP:Math.round(r.pMax),avgSpm:r.cN?Math.round(r.cS/r.cN):0,avgHr:r.hN?Math.round(r.hS/r.hN):0,avgSpeed:r.sN?+(r.sS/r.sN).toFixed(1):0};
+ const saved=!r.demo&&s.dur>=60;
+ if(saved){S.sess.push(s);store('ek_sess',S.sess)}
+ $('#sumTitle').textContent=s.dur>=60?'Bravo, séance terminée !':'Séance arrêtée';
+ $('#sumSub').textContent=s.name+' · '+(saved?'enregistrée dans tes stats':r.demo?'mode démo, non enregistrée':'moins d’une minute, non enregistrée');
+ $('#sumBox').innerHTML=[['Durée',fmtT(s.dur)],['Distance',nf(s.dist/1000,2)+' km'],['Calories',nf(s.kcal)],['Puissance moy.',s.avgP?s.avgP+' W':'—'],['Cadence moy.',s.avgSpm?s.avgSpm:'—'],['Cardio moy.',s.avgHr?s.avgHr+' bpm':'—']].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
+ $('#sumModal').hidden=false;
+ renderAll();
+}
+
+/* ---------- vue Séance ---------- */
+function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()}
+function renderSeance(){
+ const ws=weekStart(Date.now()),w=S.sess.filter(s=>s.t>=ws);
+ $('#weekBox').innerHTML=`<div><b>${w.length}</b><span>séances cette semaine</span></div><div><b>${Math.round(w.reduce((a,s)=>a+s.dur,0)/60)}</b><span>minutes</span></div><div><b>${nf(w.reduce((a,s)=>a+s.dist,0)/1000,1)}</b><span>km</span></div>`;
+ const list=[{id:'libre',name:'Libre',segs:[]},...allProgs()];
+ if(!list.some(p=>p.id===S.set.prog))S.set.prog='p1';
+ $('#progChips').innerHTML=list.map(p=>`<button class="chip" data-p="${esc(p.id)}" aria-pressed="${p.id===S.set.prog}"><strong>${esc(p.name)}</strong><small>${p.segs.length?fmtDur(total(p.segs)):'Sans programme'}</small>${p.segs.length?profile(p.segs):'<div class="prof"></div>'}</button>`).join('');
+ const p=list.find(x=>x.id===S.set.prog);
+ $('#progDetail').innerHTML=p.segs.length?`<h3>${esc(p.name)} · ${fmtDur(total(p.segs))}</h3><p class="mute">${esc(p.desc||'')} ${p.segs.length} segments, niveau max ${Math.max(...p.segs.map(s=>s.r))}.</p>${profile(p.segs,'lg')}`:`<h3>Séance libre</h3><p class="mute">Pas de programme : tu règles toi-même la résistance pendant la séance (départ au niveau ${S.set.free}).</p>`;
+ const sel=$('#vidSel');
+ sel.innerHTML='<option value="">Aucune vidéo</option>'+S.vids.map(v=>`<option value="${esc(v.id)}"${v.id===S.set.vid?' selected':''}>${esc(v.title)}</option>`).join('');
+ $('#optSync').checked=S.set.sync;$('#optRef').value=S.set.ref;
+ renderVidPrev();renderGo();
+}
+function renderVidPrev(){
+ const id=chosenVid();const v=S.vids.find(x=>x.id===id);
+ $('#vidPrev').innerHTML=id?`<img src="${thumb(id)}" alt=""><div><strong>${esc(v?v.title:'Vidéo collée')}</strong><p class="mute" style="margin:0">Lecture dans la séance</p></div>`:'<p class="mute" style="margin:0">Aucune vidéo : le chrono s’affichera en grand.</p>';
+}
+function renderGo(){
+ const p=S.set.prog==='libre'?null:getProg(S.set.prog);
+ $('#goTxt').textContent=(p?p.name+' · '+fmtDur(total(p.segs)):'Séance libre')+(chosenVid()?' · avec vidéo':'')+(B.on?'':' · mode démo (vélo non connecté)');
+}
+
+/* ---------- vue Programmes ---------- */
+let ED=null;
+function renderProgs(){
+ const card=(p,mine)=>`<div class="card pcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(p.name)}</h3><span class="tag">${fmtDur(total(p.segs))}</span></div><p class="mute" style="margin:0">${esc(p.desc||p.segs.length+' segments')}</p>${profile(p.segs)}<div class="row" style="margin-top:6px"><button class="btn-acc" data-use="${esc(p.id)}">Utiliser</button>${mine?`<button data-edit="${esc(p.id)}">Modifier</button><button class="btn-ghost" data-del="${esc(p.id)}">Supprimer</button>`:`<button data-dup="${esc(p.id)}">Dupliquer</button>`}</div></div>`;
+ $('#myProgs').innerHTML=S.progs.length?S.progs.map(p=>card(p,true)).join(''):'<p class="mute">Tu n’as pas encore créé de programme. Crée-en un, ou duplique un programme prêt à l’emploi.</p>';
+ $('#presetProgs').innerHTML=PRESETS.map(p=>card(p,false)).join('');
+ renderEditor();
+}
+function renderEditor(){
+ const box=$('#editor');
+ if(!ED){box.innerHTML='';return}
+ box.innerHTML=`<div class="card ed"><h2>${ED.isNew?'Nouveau programme':'Modifier le programme'}</h2>
+ <div class="grid2"><div><label for="eName">Nom</label><input id="eName" value="${esc(ED.name)}"></div><div><label for="eDesc">Description</label><input id="eDesc" value="${esc(ED.desc||'')}"></div></div>
+ <div id="eProf" style="margin-top:14px">${profile(ED.segs,'lg')}</div>
+ <p class="mute" id="eTot" style="margin-top:6px">${fmtDur(total(ED.segs))} · ${ED.segs.length} segments</p>
+ <div class="segs">${ED.segs.map((s,i)=>`<div class="sg" data-i="${i}">
+  <div class="nm"><label>Segment ${i+1}</label><input data-k="n" value="${esc(s.n)}" placeholder="Nom"></div>
+  <div><label>Min</label><input data-k="m" type="number" min="0" value="${Math.floor(s.d/60)}"></div>
+  <div><label>Sec</label><input data-k="s" type="number" min="0" max="59" value="${s.d%60}"></div>
+  <div><label>Niveau</label><input data-k="r" type="number" min="1" max="24" value="${s.r}"></div>
+  <div><label>Cadence visée</label><input data-k="c" type="number" min="0" value="${s.c||''}" placeholder="—"></div>
+  <div class="acts"><button data-mv="-1" aria-label="Monter">↑</button><button data-mv="1" aria-label="Descendre">↓</button><button data-rm aria-label="Supprimer">✕</button></div></div>`).join('')}</div>
+ <div class="row" style="justify-content:space-between"><button id="eAdd">Ajouter un segment</button><div class="row"><button class="btn-ghost" id="eCancel">Annuler</button><button class="btn-acc" id="eSave">Enregistrer</button></div></div></div>`;
+}
+function openEditor(p,isNew){ED={...JSON.parse(JSON.stringify(p)),isNew};renderProgs();$('#editor').scrollIntoView({behavior:'smooth'})}
+document.addEventListener('input',e=>{
+ if(!ED)return;const t=e.target;
+ if(t.id==='eName')ED.name=t.value;if(t.id==='eDesc')ED.desc=t.value;
+ const row=t.closest('.sg');if(!row)return;const s=ED.segs[+row.dataset.i],k=t.dataset.k,n=Math.max(0,parseInt(t.value)||0);
+ if(k==='n')s.n=t.value;
+ if(k==='m')s.d=n*60+s.d%60;if(k==='s')s.d=Math.floor(s.d/60)*60+Math.min(59,n);
+ if(k==='r')s.r=clamp(n||1,1,24);if(k==='c')s.c=n;
+ $('#eProf').innerHTML=profile(ED.segs,'lg');$('#eTot').textContent=fmtDur(total(ED.segs))+' · '+ED.segs.length+' segments';
+});
+
+/* ---------- vue Vidéos ---------- */
+function renderVids(){
+ $('#ideas').innerHTML=IDEAS.map(q=>`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(q)}</a>`).join('');
+ $('#vidList').innerHTML=S.vids.length?S.vids.map(v=>`<div class="card vcard"><img src="${thumb(v.id)}" alt="" loading="lazy"><div class="b"><h3>${esc(v.title)}</h3><div class="row"><button class="btn-acc" data-pick="${esc(v.id)}">${v.id===S.set.vid?'Choisie ✓':'Choisir'}</button><button class="btn-ghost" data-vdel="${esc(v.id)}">Supprimer</button></div></div></div>`).join(''):'<p class="mute">Aucune vidéo pour l’instant. Copie le lien d’une vidéo YouTube (bouton Partager › Copier le lien) et colle-le ci-dessus.</p>';
+}
+
+/* ---------- vue Stats ---------- */
+let metric='dist';
+const METRICS={dist:['Distance (km)',s=>s.dist/1000,1],dur:['Durée (min)',s=>s.dur/60,0],kcal:['Calories',s=>s.kcal,0],avgP:['Puissance moy. (W)',s=>s.avgP,0],avgSpm:['Cadence moy.',s=>s.avgSpm,0],avgHr:['Cardio moy.',s=>s.avgHr,0]};
+function bars(items,fmt){const mx=Math.max(1,...items.map(x=>x.v));return `<div class="bars">${items.map(x=>`<div class="c"><b>${x.v?fmt(x.v):''}</b><i class="${x.now?'now':''}" style="height:${(x.v/mx*100).toFixed(1)}%"></i><small>${esc(x.l)}</small></div>`).join('')}</div>`}
+function renderStats(){
+ const ss=S.sess.slice().sort((a,b)=>a.t-b.t),box=$('#statsBody');
+ if(!ss.length){box.innerHTML='<div class="card"><h2>Pas encore de séance enregistrée</h2><p class="mute">Connecte ton vélo et fais une séance d’au moins une minute : tes stats apparaîtront ici (durée, distance, calories, puissance, évolution semaine après semaine).</p></div>';return}
+ const sum=f=>ss.reduce((a,s)=>a+f(s),0),ws=weekStart(Date.now()),wk=7*864e5;
+ const thisW=ss.filter(s=>s.t>=ws),lastW=ss.filter(s=>s.t>=ws-wk&&s.t<ws);
+ const mThis=Math.round(thisW.reduce((a,s)=>a+s.dur,0)/60),mLast=Math.round(lastW.reduce((a,s)=>a+s.dur,0)/60);
+ const diff=mThis-mLast;
+ const weeks=[];for(let i=9;i>=0;i--){const a=ws-i*wk;weeks.push({l:new Date(a).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),v:Math.round(ss.filter(s=>s.t>=a&&s.t<a+wk).reduce((x,s)=>x+s.dur,0)/60),now:i===0})}
+ const [ml,mf,md]=METRICS[metric];
+ const last=ss.slice(-15).map((s,i,a)=>({l:new Date(s.t).toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'}),v:mf(s)||0,now:i===a.length-1}));
+ const best=(f)=>ss.reduce((a,s)=>f(s)>f(a)?s:a,ss[0]);
+ const bL=best(s=>s.dur),bD=best(s=>s.dist),bP=best(s=>s.avgP);
+ const d=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+ box.innerHTML=`
+ <div class="kpis">
+  <div class="card kpi"><b>${mThis} min</b><span>cette semaine</span><br><em style="color:${diff>=0?'var(--ok)':'var(--soft)'}">${diff>=0?'+':''}${diff} min vs semaine dernière</em></div>
+  <div class="card kpi"><b>${ss.length}</b><span>séances au total</span></div>
+  <div class="card kpi"><b>${fmtDur(sum(s=>s.dur))}</b><span>de sport au total</span></div>
+  <div class="card kpi"><b>${nf(sum(s=>s.dist)/1000,1)} km</b><span>parcourus</span></div>
+  <div class="card kpi"><b>${nf(sum(s=>s.kcal))}</b><span>kcal dépensées</span></div>
+ </div>
+ <div class="grid2" style="margin-bottom:18px">
+  <div class="card"><h2>Minutes par semaine</h2><p class="mute" style="margin:0">Les 10 dernières semaines, la semaine en cours en clair.</p>${bars(weeks,v=>v)}</div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Évolution par séance</h2><select id="metricSel" style="width:auto">${Object.entries(METRICS).map(([k,[l]])=>`<option value="${k}"${k===metric?' selected':''}>${l}</option>`).join('')}</select></div><p class="mute" style="margin:6px 0 0">${ml}, 15 dernières séances.</p>${bars(last,v=>nf(v,md))}</div>
+ </div>
+ <h2>Records</h2>
+ <div class="recs" style="margin-bottom:22px">
+  <div class="card kpi"><b>${fmtT(bL.dur)}</b><span>plus longue séance · ${d(bL.t)}</span></div>
+  <div class="card kpi"><b>${nf(bD.dist/1000,2)} km</b><span>plus grande distance · ${d(bD.t)}</span></div>
+  <div class="card kpi"><b>${bP.avgP?bP.avgP+' W':'—'}</b><span>meilleure puissance moyenne${bP.avgP?' · '+d(bP.t):''}</span></div>
+ </div>
+ <h2>Historique</h2>
+ <div class="hist">${ss.slice().reverse().map(s=>`<div class="hrow"><div><strong>${esc(s.name)}</strong><small>${d(s.t)} à ${new Date(s.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small></div><div>${fmtT(s.dur)}<small>durée</small></div><div>${nf(s.dist/1000,2)} km<small>distance</small></div><div>${nf(s.kcal)}<small>kcal</small></div><div>${s.avgP?s.avgP+' W':'—'}<small>puiss. moy.</small></div><button data-sdel="${esc(s.id)}" aria-label="Supprimer cette séance">✕</button></div>`).join('')}</div>`;
+}
+
+/* ---------- vue Réglages ---------- */
+function renderSet(){
+ $('#sWeight').value=S.set.weight;$('#sFree').value=S.set.free;$('#sFmt').value=S.set.fmt;$('#sMin').value=S.set.min;$('#sMax').value=S.set.max;
+}
+
+/* ---------- navigation ---------- */
+const VIEWS=['seance','programmes','videos','stats','reglages'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'seance';VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));window.scrollTo(0,0)}
+function renderAll(){renderSeance();renderProgs();renderVids();renderStats();renderSet()}
+
+/* ---------- événements ---------- */
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v});
+addEventListener('hashchange',route);
+$('#btnConnect').onclick=()=>connect(false);$('#btnConnect2').onclick=()=>connect(false);$('#btnWide').onclick=()=>connect(true);
+$('#btnStart').onclick=startRun;
+$('#btnPause').onclick=togglePause;$('#btnSkip').onclick=skip;
+$('#btnStop').onclick=()=>{if(!R)return;if(R.el<60||confirm('Terminer la séance maintenant ?'))finish()};
+$('#rMinus').onclick=()=>{setRes(S.cur-1);$('#hR').textContent=S.cur};
+$('#rPlus').onclick=()=>{setRes(S.cur+1);$('#hR').textContent=S.cur};
+$('#sumClose').onclick=()=>$('#sumModal').hidden=true;
+$('#sumStats').onclick=()=>{$('#sumModal').hidden=true;location.hash='stats'};
+$('#progChips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.set.prog=b.dataset.p;saveSet();const x=$('#progChips').scrollLeft;renderSeance();$('#progChips').scrollLeft=x});
+$('#vidSel').onchange=e=>{S.set.vid=e.target.value;$('#vidQuick').value='';saveSet();renderVidPrev();renderGo();renderVids()};
+$('#vidQuick').oninput=()=>{renderVidPrev();renderGo()};
+$('#optSync').onchange=e=>{S.set.sync=e.target.checked;saveSet()};
+$('#optRef').onchange=e=>{S.set.ref=clamp(+e.target.value||60,20,150);saveSet()};
+$('#btnNewProg').onclick=()=>openEditor({id:'u'+uid(),name:'Mon programme',desc:'',segs:[sg(5,5,'Échauffement'),sg(10,10,'Effort'),sg(5,4,'Retour au calme')]},true);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.use){S.set.prog=d.use;saveSet();renderSeance();location.hash='seance'}
+ if(d.dup){const p=getProg(d.dup);openEditor({...p,id:'u'+uid(),name:p.name+' (copie)'},true)}
+ if(d.edit)openEditor(getProg(d.edit),false);
+ if(d.del&&confirm('Supprimer ce programme ?')){S.progs=S.progs.filter(p=>p.id!==d.del);store('ek_progs',S.progs);renderAll()}
+ if(t.id==='eAdd'&&ED){const l=ED.segs[ED.segs.length-1];ED.segs.push(sg(2,l?l.r:6,''));renderEditor()}
+ if(t.id==='eCancel'){ED=null;renderEditor()}
+ if(t.id==='eSave'&&ED){
+  const segs=ED.segs.filter(s=>s.d>0);if(!segs.length){toast('Ajoute au moins un segment avec une durée');return}
+  const p={id:ED.id,name:(ED.name||'Mon programme').trim(),desc:(ED.desc||'').trim(),segs};
+  const i=S.progs.findIndex(x=>x.id===p.id);i>=0?S.progs[i]=p:S.progs.unshift(p);store('ek_progs',S.progs);ED=null;renderAll();toast('Programme enregistré')
+ }
+ if('mv' in d&&ED){const i=+t.closest('.sg').dataset.i,j=i+ +d.mv;if(j>=0&&j<ED.segs.length){[ED.segs[i],ED.segs[j]]=[ED.segs[j],ED.segs[i]];renderEditor()}}
+ if('rm' in d&&ED){ED.segs.splice(+t.closest('.sg').dataset.i,1);renderEditor()}
+ if(d.pick){S.set.vid=d.pick;$('#vidQuick').value='';saveSet();renderAll();toast('Vidéo choisie pour la prochaine séance')}
+ if(d.vdel&&confirm('Retirer cette vidéo de ta liste ?')){S.vids=S.vids.filter(v=>v.id!==d.vdel);if(S.set.vid===d.vdel)S.set.vid='';store('ek_vids',S.vids);saveSet();renderAll()}
+ if(d.sdel&&confirm('Supprimer cette séance de l’historique ?')){S.sess=S.sess.filter(s=>s.id!==d.sdel);store('ek_sess',S.sess);renderAll()}
+ if(d.test){if(!B.on){toast('Connecte d’abord ton vélo');return}setRes(+d.test);toast('Niveau '+d.test+' envoyé : la résistance a-t-elle changé ?')}
+});
+document.addEventListener('change',e=>{if(e.target.id==='metricSel'){metric=e.target.value;renderStats()}});
+$('#btnAddVid').onclick=()=>{
+ const id=ytId($('#vUrl').value);if(!id){toast('Lien YouTube non reconnu');return}
+ if(S.vids.some(v=>v.id===id)){toast('Cette vidéo est déjà dans ta liste');return}
+ S.vids.unshift({id,title:$('#vTitle').value.trim()||'Vidéo '+(S.vids.length+1)});store('ek_vids',S.vids);
+ if(!S.set.vid){S.set.vid=id;saveSet()}
+ $('#vUrl').value='';$('#vTitle').value='';renderAll();toast('Vidéo ajoutée');
+};
+[['sWeight','weight',30,200],['sFree','free',1,24],['sMin','min',0,100],['sMax','max',1,200]].forEach(([id,k,a,b])=>$('#'+id).onchange=e=>{S.set[k]=clamp(+e.target.value||S.set[k],a,b);saveSet();renderSet();renderSeance()});
+$('#sFmt').onchange=e=>{S.set.fmt=e.target.value;B.ctrl=false;saveSet()};
+$('#btnExport').onclick=()=>{
+ const blob=new Blob([JSON.stringify({app:'elliptik',v:1,progs:S.progs,vids:S.vids,sess:S.sess,set:S.set},null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='elliptik-sauvegarde-'+new Date().toLocaleDateString('fr-CA')+'.json';document.body.appendChild(a);a.click();a.remove();
+};
+$('#fileImport').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());if(d.app!=='elliptik')throw 0;
+  const ids=new Set(S.sess.map(s=>s.id));S.sess.push(...(d.sess||[]).filter(s=>!ids.has(s.id)));
+  const pids=new Set(S.progs.map(p=>p.id));S.progs.push(...(d.progs||[]).filter(p=>!pids.has(p.id)));
+  const vids=new Set(S.vids.map(v=>v.id));S.vids.push(...(d.vids||[]).filter(v=>!vids.has(v.id)));
+  store('ek_sess',S.sess);store('ek_progs',S.progs);store('ek_vids',S.vids);renderAll();toast('Données importées');
+ }catch(x){toast('Fichier non reconnu')}
+ e.target.value='';
+};
+addEventListener('visibilitychange',async()=>{if(R&&document.visibilityState==='visible'&&!wake){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
+
+S.cur=S.set.free;
+setStatus('');renderAll();route();
+}
+</script>
+</body>
+</html>
